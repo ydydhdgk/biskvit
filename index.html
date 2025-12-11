@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoundVolume</title>
+    <style>
+        /* === СТИЛИ CSS НАЧИНАЮТСЯ ЗДЕСЬ === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #121212 0%, #0a0a0a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+            padding: 20px;
+            color: white;
+        }
+
+        /* Логотип */
+        .logo {
+            font-size: 48px;
+            margin-bottom: 40px;
+            color: #4CAF50;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+        }
+
+        /* Контейнер для музыки */
+        .music-container {
+            position: relative;
+            margin: 30px;
+        }
+
+        /* Круглая кнопка музыки */
+        .music-btn {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 4px solid #555;
+            background: linear-gradient(145deg, #2a2a2a, #1f1f1f);
+            cursor: pointer;
+            overflow: hidden;
+            padding: 0;
+            transition: all 0.3s ease;
+            box-shadow: 
+                -5px -5px 10px rgba(255, 255, 255, 0.05),
+                5px 5px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .music-btn:hover {
+            transform: scale(1.05);
+            border-color: #666;
+            box-shadow: 
+                -8px -8px 15px rgba(255, 255, 255, 0.1),
+                8px 8px 15px rgba(0, 0, 0, 0.6),
+                0 0 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .music-btn:active {
+            transform: scale(0.98);
+        }
+
+        .music-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            transition: transform 0.5s ease;
+        }
+
+        .music-btn:hover img {
+            transform: scale(1.1);
+        }
+
+        /* Кнопка заглушки */
+        .mute-btn {
+            background: linear-gradient(135deg, #555, #333);
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 24px;
+            border: 2px solid #666;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+        }
+
+        .mute-btn:hover {
+            transform: translateY(-3px) scale(1.1);
+            background: linear-gradient(135deg, #666, #444);
+            box-shadow: 
+                0 10px 20px rgba(0, 0, 0, 0.4),
+                0 0 20px rgba(255, 64, 129, 0.2);
+        }
+
+        /* Статус */
+        .status {
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            min-width: 200px;
+            text-align: center;
+            font-size: 16px;
+            border-left: 4px solid #555;
+            transition: all 0.3s ease;
+        }
+
+        .status.playing {
+            color: #4CAF50;
+            border-left-color: #4CAF50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .status.error {
+            color: #ff4444;
+            border-left-color: #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+        }
+
+        /* Анимации */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .music-container {
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        .mute-btn {
+            animation: fadeIn 0.8s ease-out 0.4s both;
+        }
+
+        .status {
+            animation: fadeIn 0.8s ease-out 0.6s both;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 36px;
+                margin-bottom: 30px;
+            }
+            
+            .music-btn {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .mute-btn {
+                width: 70px;
+                height: 70px;
+                font-size: 22px;
+                padding: 12px 24px;
+            }
+            
+            .status {
+                padding: 10px 20px;
+                font-size: 14px;
+                min-width: 180px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 28px;
+                margin-bottom: 20px;
+            }
+            
+            .music-btn {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .mute-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 20px;
+                padding: 10px 20px;
+            }
+        }
+        /* === СТИЛИ CSS ЗАКОНЧИЛИСЬ === */
+    </style>
+</head>
+<body>
+    <!-- === HTML КОД НАЧИНАЕТСЯ ЗДЕСЬ === -->
+    <div class="logo">SoundVolume</div>
+    
+    <div class="music-container">
+        <button class="music-btn" id="playButton">
+            <img src="my-image.jpg" alt="Нажми для музыки" id="musicImage">
+        </button>
+    </div>
+    
+    <a href="https://t.me/biskvit701" class="mute-btn" target="_blank">
+        🔇
+    </a>
+    
+    <div class="status" id="status">Готов</div>
+    
+    <!-- Тестовая музыка которая точно работает -->
+    <audio id="musicPlayer" loop preload="auto">
+        <source src="https://assets.mixkit.co/music/preview/mixkit-tech-house-vibes-130.mp3" type="audio/mpeg">
+    </audio>
+    
+    <!-- === JAVASCRIPT КОД НАЧИНАЕТСЯ ЗДЕСЬ === -->
+    <script>
+        // Получаем элементы
+        const playButton = document.getElementById('playButton');
+        const musicPlayer = document.getElementById('musicPlayer');
+        const status = document.getElementById('status');
+        const musicImage = document.getElementById('musicImage');
+        
+        // Переменные состояния
+        let isPlaying = false;
+        
+        // Функция запуска музыки
+        function playMusic() {
+            console.log("Попытка запустить музыку...");
+            
+            if (!isPlaying) {
+                musicPlayer.play()
+                    .then(() => {
+                        console.log("✅ Музыка запущена успешно!");
+                        isPlaying = true;
+                        status.textContent = "🎵 Музыка играет";
+                        status.className = "status playing";
+                        playButton.style.borderColor = "#4CAF50";
+                        playButton.style.boxShadow = "0 0 25px rgba(76, 175, 80, 0.5)";
+                    })
+                    .catch(error => {
+                        console.error("❌ Ошибка воспроизведения:", error);
+                        status.textContent = "Ошибка: " + error.message;
+                        status.className = "status error";
+                        
+                        // Попробуем другой способ
+                        setTimeout(() => {
+                            musicPlayer.muted = true;
+                            musicPlayer.play()
+                                .then(() => {
+                                    musicPlayer.muted = false;
+                                    isPlaying = true;
+                                    status.textContent = "🎵 Музыка играет";
+                                    status.className = "status playing";
+                                })
+                                .catch(e => {
+                                    console.error("Вторая попытка тоже не удалась:", e);
+                                    alert("Браузер блокирует воспроизведение. Нажмите на странице и попробуйте снова.");
+                                });
+                        }, 100);
+                    });
+            }
+        }
+        
+        // Обработчик клика по кнопке
+        playButton.addEventListener('click', playMusic);
+        
+        // Обработчики событий аудио
+        musicPlayer.addEventListener('play', () => {
+            isPlaying = true;
+            status.textContent = "🎵 Музыка играет";
+            status.className = "status playing";
+        });
+        
+        musicPlayer.addEventListener('pause', () => {
+            isPlaying = false;
+            status.textContent = "Музыка на паузе";
+            status.className = "status";
+            playButton.style.borderColor = "#555";
+            playButton.style.boxShadow = "none";
+        });
+        
+        musicPlayer.addEventListener('error', (e) => {
+            console.error("Ошибка загрузки аудио:", e);
+            status.textContent = "❌ Ошибка загрузки";
+            status.className = "status error";
+            
+            // Пробуем альтернативный источник
+            setTimeout(() => {
+                musicPlayer.innerHTML = '<source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">';
+                musicPlayer.load();
+                console.log("Переключились на альтернативный источник");
+            }, 1000);
+        });
+        
+        // Проверка при загрузке
+        window.addEventListener('load', () => {
+            console.log("Страница загружена");
+            
+            // Предзагрузка музыки
+            musicPlayer.load();
+            
+            // Проверка наличия изображения
+            fetch('my-image.jpg')
+                .then(response => {
+                    if (!response.ok) {
+                        console.warn("Изображение не найдено, используем заглушку");
+                        musicImage.src = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=400&fit=crop";
+                    }
+                })
+                .catch(() => {
+                    console.warn("Не удалось проверить изображение");
+                });
+        });
+        
+        // Анимация при нажатии
+        playButton.addEventListener('mousedown', () => {
+            playButton.style.transform = "scale(0.95)";
+        });
+        
+        playButton.addEventListener('mouseup', () => {
+            playButton.style.transform = "scale(1.05)";
+        });
+        
+        // Добавляем админ панель по 5 кликам на лого
+        let clickCount = 0;
+        let lastClickTime = 0;
+        
+        document.querySelector('.logo').addEventListener('click', function() {
+            const currentTime = new Date().getTime();
+            
+            if (currentTime - lastClickTime > 2000) {
+                clickCount = 0;
+            }
+            
+            clickCount++;
+            lastClickTime = currentTime;
+            
+            console.log(Кликов: ${clickCount}/5);
+            
+            if (clickCount >= 5) {
+                openAdminPanel();
+                clickCount = 0;
+            }
+        });
+        
+        function openAdminPanel() {
+            const adminPanel = document.createElement('div');
+            adminPanel.id = 'adminPanel';
+            adminPanel.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.9);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+            `;
+            
+            adminPanel.innerHTML = `
+                <div style="
+                    background: #1e1e1e;
+                    padding: 40px;
+                    border-radius: 20px;
+                    border: 2px solid #4CAF50;
+                    max-width: 400px;
+                    width: 90%;
+                    text-align: center;
+                ">
+                    <h2 style="color: #4CAF50; margin-bottom: 20px;">Админ Панель</h2>
+                    <p style="color: #aaa; margin-bottom: 20px;">Введите код доступа: <strong>project</strong></p>
+                    <input type="password" id="adminCode" placeholder="Введите код" style="
+                        width: 100%;
+                        padding: 15px;
+                        margin: 10px 0;
+                        background: #2a2a2a;
+                        border: 2px solid #333;
+                        border-radius: 10px;
+                        color: white;
+                        text-align: center;
+                        font-size: 18px;
+                    ">
+                    <button onclick="checkAdminCode()" style="
+                        background: #4CAF50;
+                        color: white;
+                        border: none;
+                        padding: 15px 30px;
+                        border-radius: 10px;
+                        font-size: 18px;
+                        cursor: pointer;
+                        width: 100%;
+                        margin-top: 10px;
+                    ">Войти</button>
+                    <button onclick="closeAdminPanel()" style="
+                        background: #f44336;
+                        color: white;
+                        border: none;
+                        padding: 15px 30px;
+                        border-radius: 10px;
+                        font-size: 18px;
+                        cursor: pointer;
+                        width: 100%;
+                        margin-top: 10px;
+                    ">Закрыть</button>
+                    <div id="adminOptions" style="display: none; margin-top: 20px;">
+                        <button onclick="changeContent()" style="
+                            background: #2196F3;
+                            color: white;
+                            border: none;
+                            padding: 15px 30px;
+                            border-radius: 10px;
+                            font-size: 18px;
+                            cursor: pointer;
+                            width: 100%;
+                            margin-top: 10px;
+                        ">Сменить контент</button>
+                        <button onclick="resetContent()" style="
+                            background: #FF9800;
+                            color: white;
+                            border: none;
+                            padding: 15px 30px;
+                            border-radius: 10px;
+                            font-size: 18px;
+                            cursor: pointer;
+                            width: 100%;
+                            margin-top: 10px;
+                        ">Вернуть оригинал</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(adminPanel);
+        }
+        
+        window.checkAdminCode = function() {
+            const code = document.getElementById('adminCode').value.trim().toLowerCase();
+            const adminOptions = document.getElementById('adminOptions');
+            
+            if (code === 'project') {
+                adminOptions.style.display = 'block';
+                document.getElementById('adminCode').value = '✓ Доступ разрешен';
+                document.getElementById('adminCode').style.color = '#4CAF50';
+                
+                setTimeout(() => {
+                    document.getElementById('adminCode').value = '';
+                    document.getElementById('adminCode').style.color = '';
+                }, 2000);
+            } else {
+                document.getElementById('adminCode').value = 'Неверный код!';
+                document.getElementById('adminCode').style.color = '#f44336';
+                
+                setTimeout(() => {
+                    document.getElementById('adminCode').value = '';
+                    document.getElementById('adminCode').style.color = '';
+                }, 1000);
+            }
+        };
+        
+        window.closeAdminPanel = function() {
+            const panel = document.getElementById('adminPanel');
+            if (panel) {
+                panel.remove();
+            }
+        };
+        
+        window.changeContent = function() {
+            // Меняем картинку на тестовую
+            musicImage.src = 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=400&h=400&fit=crop';
+            
+            // Меняем музыку на другую тестовую
+            musicPlayer.innerHTML = '<source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">';
+            musicPlayer.load();
+            
+            alert('Контент изменен!');
+        };
+        
+        window.resetContent = function() {
+            // Возвращаем оригинальную картинку
+            musicImage.src = 'my-image.jpg';
+            
+            // Возвращаем оригинальную музыку
+            musicPlayer.innerHTML = '<source src="https://assets.mixkit.co/music/preview/mixkit-tech-house-vibes-130.mp3" type="audio/mpeg">';
+            musicPlayer.load();
+            
+            alert('Контент возвращен к оригиналу!');
+        };
+    </script>
+</body>
+</html>
